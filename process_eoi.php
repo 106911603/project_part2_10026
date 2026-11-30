@@ -1,14 +1,39 @@
 <?php
 
+session_start();
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: apply.php");
     exit;
 }
 
+$csrf_token = $_POST["csrf_token"] ?? "";
+
+
+if (
+    !is_string($csrf_token) ||
+    empty($_SESSION["csrf_token"]) ||
+    !hash_equals($_SESSION["csrf_token"], $csrf_token)
+) {
+    http_response_code(403);
+    exit("Invalid request. Please return to the application form.");
+}
+
 $errors = [];
 
+function clean_input($data) {
+    if (!is_string($data)) {
+        return "";
+    }
 
-$first_name = trim($_POST["first-name"] ?? "");
+    $data = trim($data);
+    $data = stripslashes($data);
+
+    return $data;
+}
+
+
+$first_name = clean_input($_POST["first-name"] ?? "");
 
 if ($first_name == "") {
     $errors[] = "First name is required";
@@ -19,7 +44,7 @@ if ($first_name == "") {
 }
 
 
-$last_name = trim($_POST["last-name"] ?? "");
+$last_name = clean_input($_POST["last-name"] ?? "");
 
 if ($last_name == "") {
     $errors[] = "Last name is required";
@@ -30,7 +55,7 @@ if ($last_name == "") {
 }
 
 
-$job_reference = trim($_POST["job-reference"] ?? "");
+$job_reference = clean_input($_POST["job-reference"] ?? "");
 
 if ($job_reference == "") {
     $errors[] = "Job reference is required";
@@ -41,7 +66,7 @@ if ($job_reference == "") {
 }
 
 
-$email = trim($_POST["email"] ?? "");
+$email = clean_input($_POST["email"] ?? "");
 
 if ($email == "") {
     $errors[] = "Email is required";
@@ -50,7 +75,7 @@ if ($email == "") {
 }
 
 
-$phone = trim($_POST["phone"] ?? "");
+$phone = clean_input($_POST["phone"] ?? "");
 
 if ($phone == "") {
     $errors[] = "Phone number is required";
@@ -61,7 +86,7 @@ if ($phone == "") {
 }
 
 
-$postcode = trim($_POST["postcode"] ?? "");
+$postcode = clean_input($_POST["postcode"] ?? "");
 
 if ($postcode == "") {
     $errors[] = "Postcode is required";
@@ -72,7 +97,7 @@ if ($postcode == "") {
 }
 
 
-$street_address = trim($_POST["street-address"] ?? "");
+$street_address = clean_input($_POST["street-address"] ?? "");
 
 if ($street_address == "") {
     $errors[] = "Street address is required";
@@ -81,7 +106,7 @@ if ($street_address == "") {
 }
 
 
-$suburb = trim($_POST["suburb-town"] ?? "");
+$suburb = clean_input($_POST["suburb-town"] ?? "");
 
 if ($suburb == "") {
     $errors[] = "Suburb is required";
@@ -90,7 +115,7 @@ if ($suburb == "") {
 }
 
 
-$state = trim($_POST["province"] ?? "");
+$state = clean_input($_POST["province"] ?? "");
 $valid_states = ["VIC", "NSW", "QLD", "NT", "WA", "SA", "TAS", "ACT"];
 
 if ($state == "") {
@@ -100,7 +125,7 @@ if ($state == "") {
 }
 
 
-$gender = trim($_POST["gender"] ?? "");
+$gender = clean_input($_POST["gender"] ?? "");
 $valid_genders = ["male", "female", "prefer-not-to-say"];
 
 if ($gender == "") {
@@ -126,11 +151,11 @@ if (!is_array($skills)) {
     }
 }
 
-$other_skills = trim($_POST["other-skills"] ?? "");
+$other_skills = clean_input($_POST["other-skills"] ?? "");
 
 
 /* AI used for dob validation */
-$dob = trim($_POST["date-of-birth"] ?? "");
+$dob = clean_input($_POST["date-of-birth"] ?? "");
 
 if ($dob == "") {
     $errors[] = "Date of birth is required";
