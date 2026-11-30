@@ -3,6 +3,7 @@
   filename: nav.inc
   author: Minh Nguyen
   created: 16/11/2026
+  last modified: 26/11/2026
   description: Main menu, highlights the link of the page that is open.
 */
 
