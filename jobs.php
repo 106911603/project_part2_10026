@@ -14,15 +14,13 @@
 
 require_once "job_functions.inc";
 
-$today = date("Y-m-d");
-
 
 // Sort order
 $sort_labels = array(
-    "closing"     => "Closing date (soonest first)",
-    "salary_high" => "Salary (highest first)",
-    "salary_low"  => "Salary (lowest first)",
-    "title"       => "Job title (A to Z)"
+    "closing"     => "Closing soonest",
+    "salary_high" => "Highest salary",
+    "salary_low"  => "Lowest salary",
+    "title"       => "Job title A to Z"
 );
 $sort_sql = array(
     "closing"     => "closing_date, job_ref",
@@ -83,11 +81,20 @@ foreach ($jobs as $job) {
 }
 
 
-$open_count = count($open_jobs_shown);
+// With a filter on, every job is loaded again for the counts in the intro
+$all_jobs = $jobs;
 if (!$db_error && $type != "all") {
-    $all_open_jobs = get_jobs("WHERE closing_date >= ?", "s", array($today));
-    if ($all_open_jobs !== false) {
-        $open_count = count($all_open_jobs);
+    $all_jobs = get_jobs("", "", array());
+    if ($all_jobs === false) {
+        $all_jobs = array();
+    }
+}
+
+$total_count = count($all_jobs);
+$open_count = 0;
+foreach ($all_jobs as $job) {
+    if (!job_is_closed($job)) {
+        $open_count = $open_count + 1;
     }
 }
 
@@ -102,7 +109,7 @@ if ($open_count == 1) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Current job vacancies at LearnBridge, a creative digital media agency in Melbourne, with salary, requirements and how to apply.">
+  <meta name="description" content="Job vacancies at LearnBridge, a creative digital media agency in Melbourne, with salary, requirements and how to apply.">
   <meta name="keywords" content="LearnBridge, jobs, careers, vacancies, creative agency, web design, digital content, Melbourne">
   <meta name="author" content="Minh Nguyen">
   <!-- External CSS -->
@@ -157,7 +164,7 @@ if ($open_count > 0) {
 ?>
       <p>We are growing and have <?php echo $roles_text; ?> open. Read the details below, note the reference number, then <a href="apply.php">submit your application</a>.</p>
 <?php
-} elseif (!$db_error && $job_count > 0) {
+} elseif ($total_count > 0) {
 ?>
       <p>All of our roles are closed for applications at the moment. Please check back soon.</p>
 <?php

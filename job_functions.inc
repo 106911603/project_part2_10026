@@ -113,7 +113,7 @@ function first_sentence($text) {
 }
 
 
-function print_list($text) {
+function list_items($text) {
     $lines = explode("\n", $text);
 
     $items = array();
@@ -125,10 +125,16 @@ function print_list($text) {
         }
     }
 
+    return $items;
+}
+
+
+function print_list($heading, $items) {
     if (count($items) == 0) {
         return;
     }
 
+    echo "            $heading\n";
     echo "            <ul>\n";
     foreach ($items as $item) {
         echo "              <li>" . htmlspecialchars($item) . "</li>\n";
@@ -147,13 +153,18 @@ function print_job($job) {
 
     $salary = '$' . number_format($job["salary_min"]) . ' &ndash; $' . number_format($job["salary_max"]) . ' per year';
 
-    if ($job["salary_note"] !== null && $job["salary_note"] !== "") {
+    if ($job["salary_note"] !== null && trim($job["salary_note"]) !== "") {
         $salary = $salary . ", " . htmlspecialchars($job["salary_note"]);
     }
 
     $closing_attribute = htmlspecialchars($job["closing_date"]);
     $closing_text      = date("j F Y", strtotime($job["closing_date"]));
     $closing_note      = closing_note($job["closing_date"]);
+
+    $responsibilities = list_items($job["responsibilities"]);
+    $essential        = list_items($job["essential"]);
+    $preferable       = list_items($job["preferable"]);
+    $benefits         = list_items($job["benefits"]);
 
     $closed = job_is_closed($job);
 
@@ -194,23 +205,27 @@ function print_job($job) {
             <p><?php echo $description; ?></p>
           </section>
 
-          <section>
-            <h3>Key responsibilities</h3>
-<?php print_list($job["responsibilities"]); ?>
-          </section>
+<?php
+    if (count($responsibilities) > 0) {
+        echo "\n          <section>\n";
+        print_list("<h3>Key responsibilities</h3>", $responsibilities);
+        echo "          </section>\n";
+    }
 
-          <section>
-            <h3>Requirements</h3>
-            <h4>Essential</h4>
-<?php print_list($job["essential"]); ?>
-            <h4>Preferable</h4>
-<?php print_list($job["preferable"]); ?>
-          </section>
+    if (count($essential) > 0 || count($preferable) > 0) {
+        echo "\n          <section>\n";
+        echo "            <h3>Requirements</h3>\n";
+        print_list("<h4>Essential</h4>", $essential);
+        print_list("<h4>Preferable</h4>", $preferable);
+        echo "          </section>\n";
+    }
 
-          <section>
-            <h3>What we offer</h3>
-<?php print_list($job["benefits"]); ?>
-          </section>
+    if (count($benefits) > 0) {
+        echo "\n          <section>\n";
+        print_list("<h3>What we offer</h3>", $benefits);
+        echo "          </section>\n";
+    }
+?>
 
 <?php
     if ($closed) {
