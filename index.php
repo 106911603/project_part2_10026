@@ -4,7 +4,10 @@
   author: Nguyen Tri Dung (page content)
           Minh Nguyen (conversion to PHP)
   description: Home page.
+               The vacancy cards come from the jobs table.
 */
+
+require_once "home_jobs.inc";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -54,7 +57,9 @@
       <ul class="stats-list">
         <li><strong>50,000+</strong> active learners</li>
         <li><strong>120</strong> partner schools</li>
-        <li><strong>3</strong> open roles</li>
+<?php if ($open_job_count > 0) { ?>
+        <li><strong><?php echo $open_job_count; ?></strong> <?php echo $open_roles_word; ?></li>
+<?php } ?>
         <li><strong>WCAG 2.2</strong> AA standard</li>
       </ul>
     </section>
@@ -86,26 +91,7 @@
     <section>
       <h2>Current vacancies</h2>
       <p class="section-intro">Find the role that suits your skills, then apply online in a few minutes.</p>
-      <ul class="card-grid">
-        <li class="card">
-          <h3>Front-End Web Developer</h3>
-          <p class="meta">Melbourne (hybrid) &middot; Full-time</p>
-          <p>Build responsive, accessible interfaces with semantic HTML and modern CSS.</p>
-          <p><a class="btn" href="jobs.php#FED26">Read more</a></p>
-        </li>
-        <li class="card">
-          <h3>UX/UI Designer</h3>
-          <p class="meta">Melbourne (hybrid) &middot; Full-time</p>
-          <p>Design inclusive learning experiences for students of all abilities.</p>
-          <p><a class="btn" href="jobs.php#UXD26">Read more</a></p>
-        </li>
-        <li class="card">
-          <h3>Digital Content Designer</h3>
-          <p class="meta">Remote (Australia) &middot; Part-time</p>
-          <p>Audit our platform with assistive technology and recommend fixes.</p>
-          <p><a class="btn" href="jobs.php#DCD26">Read more</a></p>
-        </li>
-      </ul>
+<?php print_home_jobs($open_jobs); ?>
     </section>
 
     <section>

@@ -41,7 +41,7 @@ CREATE TABLE jobs (
 
 
 -- 3. Data
-
+-- The Junior Front-End Developer job is closed on purpose, to show a closed job.
 -- Front-End Web Developer
 INSERT INTO jobs (
     job_ref, title, salary_min, salary_max, salary_note,
@@ -56,7 +56,7 @@ INSERT INTO jobs (
     'Head of Development',
     'Melbourne CBD, VIC (hybrid: 3 days in the studio)',
     'Full-time, permanent',
-    '2026-11-30',
+    '2027-01-15',
     'You will turn our designers'' layouts into fast, responsive and accessible websites for clients. You will work in a small project team with a designer and an account manager, and help keep our code standards high across every launch.',
     'Build client websites from Figma designs using semantic HTML5 and CSS3.
 Make sure every site meets the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA before launch.
@@ -89,7 +89,7 @@ INSERT INTO jobs (
     'Senior Front-End Developer',
     'Melbourne CBD, VIC (hybrid: 3 days in the studio)',
     'Full-time, permanent',
-    '2026-11-30',
+    '2026-11-13',
     'This is an entry-level role for a recent graduate or career changer who wants to grow as a web developer. You will be paired with a senior developer as your mentor and work on real client projects from your first month.',
     'Build and update web pages for client projects with support from senior developers.
 Fix layout and content issues reported by clients.
@@ -120,7 +120,7 @@ INSERT INTO jobs (
     'Creative Director',
     'Melbourne CBD, VIC (hybrid: 3 days in the studio)',
     'Full-time, permanent',
-    '2026-12-07',
+    '2027-01-22',
     'You will design websites that are easy and enjoyable for everyone to use. You will lead client workshops, research what users need, and turn that research into clear, accessible designs that our developers can build.',
     'Run discovery workshops with clients to understand their goals.
 Create user flows, wireframes and interactive prototypes in Figma.
@@ -153,7 +153,7 @@ INSERT INTO jobs (
     'Creative Director',
     'Remote (anywhere in Australia), with monthly studio visits',
     'Part-time (3 days per week), 12-month contract',
-    '2026-12-14',
+    '2027-01-29',
     'You will create the graphics, short videos and social media content that help our clients'' brands come to life online. You will work from each client''s brand guidelines and make sure all content is accessible, with captions and clear text.',
     'Design graphics for websites, social media and email campaigns.
 Edit short videos and add accurate captions.
