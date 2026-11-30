@@ -53,12 +53,14 @@ Contents
     #b07d2b  brass        - accent lines
     #7a5312  dark brass   - aside headings, reference code text, step numbers,
                             closing date note
-    #e3b765  light brass  - underline for the current page in the menu
-    #fbf4e4  cream        - aside, reference code and message box background
+    #e3b765  light brass  - underline for the current page (or area) in the menu
+    #fbf4e4  cream        - aside, reference code and message box background,
+                            vacancy link background on hover
 
     Neutrals
     #f6f5f2  off-white    - page background
     #ffffff  white        - cards, text on dark backgrounds
+    #f0f0f0  pale grey    - footer text
     #d6d3cc  grey         - card borders
     #e8e5de  light grey   - line under job section headings
     #222222  near-black   - body text
@@ -76,8 +78,10 @@ Contents
 * {
     box-sizing: border-box;
 }
- 
+
+/* long words wrap instead of running off the screen */
 body {
+    overflow-wrap: break-word;
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 1rem;          
@@ -133,12 +137,6 @@ img {
     max-width: 100%;
 }
 
-/* Dotted underline for abbreviations */
-abbr[title] {
-    text-decoration: underline dotted;    
-    cursor: help;
-}
-
 #main {
     max-width: 75rem;            /* stops lines getting too long on wide screens */
     margin: 0 auto;              /* centers the content */
@@ -192,9 +190,9 @@ abbr[title] {
     background-color: #8a2a3a;
     border-bottom-color: #ffffff;
 }
- 
-/* Highlights the page the user is on */
-.menu a[aria-current="page"] {
+
+/* current page link (nav.inc sets aria-current) */
+.menu a[aria-current] {
     font-weight: bold;
     border-bottom-color: #e3b765;
 }
@@ -343,18 +341,14 @@ abbr[title] {
     margin: 0 0 0.75rem;
     font-size: 1.25rem;
 }
- 
+
 .job-links ul {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
     gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;                  /* removes the bullet points */
-}
- 
-.job-links li {
-    flex: 1 1 22%;
 }
 
 /* Index tabs */
@@ -370,6 +364,7 @@ abbr[title] {
     text-decoration: none;
     background-color: #f5edea;
     border-left: 5px solid #6a1424;
+    overflow-wrap: anywhere;
 }
  
 .job-links a:hover {
@@ -392,8 +387,11 @@ abbr[title] {
     border-radius: 6px;
 }
 
+/* lets each list shrink on a narrow screen */
 .job-controls p {
     margin: 0;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .job-controls label {
@@ -461,7 +459,8 @@ abbr[title] {
 }
   
 /* Sidebar contents */
- 
+
+
 .sidebar h2 {
     margin-top: 0;
     font-size: 1.25rem;
@@ -574,7 +573,7 @@ abbr[title] {
  
 .job-summary {
     display: grid;                /* places dt and dd on the same line */
-    grid-template-columns: 10rem 1fr;
+    grid-template-columns: 10rem minmax(0, 1fr);   /* lets the value column shrink on a narrow screen */
     gap: 0.4rem 1rem;
     margin: 0 0 1rem;
     padding: 1rem;
@@ -599,6 +598,7 @@ abbr[title] {
  
 .apply-link a {
     display: inline-block;
+    max-width: 100%;
     padding: 0.6rem 1.2rem;
     font-weight: bold;
     color: #ffffff;
@@ -625,14 +625,6 @@ abbr[title] {
 
 /* Jobs page: responsive layout */
 
-/* The aside stays in view for wide and tall screens */
-@media (min-width: 901px) and (min-height: 800px) {
-    .sidebar {
-        position: sticky;
-        top: 1rem;
-    }
-}
-
 /* Tablets and phones:  floats are removed and the aside sits under the job list */
 @media (max-width: 900px) {
     .job-list,
@@ -644,27 +636,17 @@ abbr[title] {
     .sidebar {
         margin: 0 0 2rem;
     }
-
-    /* Two vacancy links per row */
-    .job-links li {
-        flex-basis: 45%;
-    }
 }
 
 /* Phones */
 @media (max-width: 600px) {
-    /* One vacancy link per row */
-    .job-links li {
-        flex-basis: 100%;
-    }
-
     .job {
         padding: 1rem;
     }
 
     /* Each label sits above its value instead of beside it */
     .job-summary {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
 
@@ -1261,28 +1243,4 @@ a:focus {
         padding: 0.5rem 0.55rem;
     }
 }
- 
-/* Application result page */
-
-.result-box {
-    max-width: 700px;
-    margin: 40px auto;
-    padding: 30px;
-    background-color: #ffffff;
-    border: 1px solid #dddddd;
-    border-radius: 10px;
-    line-height: 1.8;
-}
-
-.result-box a {
-    display: inline-block;
-    margin: 10px 15px 0 0;
-}
-
-.result-box strong {
-    font-size: 1.3rem;
-}
-
-.result-box li {
-    margin-bottom: 8px;
-}
+ 
