@@ -3,13 +3,11 @@
   filename: search.php
   author: Minh Nguyen
   created: 17/11/2026
-  last modified: 26/11/2026
   description: Search results. Shows the jobs that contain every word searched for.
   acknowledgements: Generative AI (Claude, by Anthropic) was used to help
                     with the search query. All code was checked by the author.
 */
 
-require_once "settings.php";
 require_once "job_functions.inc";
 
 // Keeps "Job Descriptions" highlighted in the menu
@@ -31,7 +29,7 @@ if ($search != "") {
     $words = preg_split('/\s+/', $search);
 
     // The text columns joined into one, so a word can be in any of them
-    $all_text = "CONCAT_WS(' ', job_ref, title, location, employment_type,
+    $all_text = "CONCAT_WS(' ', job_ref, title, reports_to, location, employment_type, salary_note,
                            description, responsibilities, essential, preferable, benefits)";
 
     $conditions = array();
@@ -42,39 +40,18 @@ if ($search != "") {
         $patterns[] = "%" . $word . "%";
     }
 
-    $query = "SELECT job_ref, title, salary_min, salary_max, salary_note,
-                     reports_to, location, employment_type, closing_date,
-                     description, responsibilities, essential, preferable, benefits
-              FROM jobs
-              WHERE " . implode(" AND ", $conditions) . "
-              ORDER BY closing_date, job_ref";
+    $end_of_query = "WHERE " . implode(" AND ", $conditions) . "
+                     ORDER BY closing_date, job_ref";
 
-    // Database errors throw an exception, handled in catch below
-    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $types = str_repeat("s", count($patterns));
 
-    try {
-        $conn = mysqli_connect($host, $user, $pwd, $sql_db);
-        mysqli_set_charset($conn, "utf8mb4");
+    $jobs = get_jobs($end_of_query, $types, $patterns);
 
-        $stmt = mysqli_prepare($conn, $query);
-
-        $types = str_repeat("s", count($patterns));
-        mysqli_stmt_bind_param($stmt, $types, ...$patterns);
-
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-
-        while ($row = mysqli_fetch_assoc($result)) {
-            $jobs[] = $row;
-        }
-
-        mysqli_stmt_close($stmt);
-        mysqli_close($conn);
-    } catch (mysqli_sql_exception $e) {
+    if ($jobs === false) {
         $db_error = true;
-
-        // Logged for the developer, never shown on the page
-        error_log("search.php database error: " . $e->getMessage());
+        $jobs = array();
+    } else {
+        $jobs = open_jobs_first($jobs);
     }
 }
 
@@ -87,7 +64,7 @@ $search_safe = htmlspecialchars($search);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Search the current job vacancies at LearnBridge, a creative digital media agency in Melbourne.">
+  <meta name="description" content="Search the job vacancies at LearnBridge, a creative digital media agency in Melbourne.">
   <meta name="author" content="Minh Nguyen">
 <?php
 if ($search != "") {
