@@ -69,10 +69,14 @@ $search_safe = htmlspecialchars($search);
 <?php
 if ($search != "") {
     echo "  <title>Search: $search_safe | LearnBridge Careers</title>\n";
+}
+if ($search != "" && !$db_error) {
     $heading = "Search results";
 } else {
-    echo "  <title>Find a job | LearnBridge Careers</title>\n";
     $heading = "Find a job";
+}
+if ($search == "") {
+    echo "  <title>Find a job | LearnBridge Careers</title>\n";
 }
 ?>
 
