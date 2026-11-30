@@ -33,6 +33,43 @@ function clean_input($data) {
 }
 
 
+function show_result($title, $message) {
+    ?>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title><?php echo htmlspecialchars($title); ?></title>
+        <link rel="stylesheet" href="styles/styles.css">
+    </head>
+
+    <body class="apply-page">
+
+        <?php include "header.inc"; ?>
+
+        <main id="main">
+            <section class="result-box">
+
+                <h1><?php echo htmlspecialchars($title); ?></h1>
+
+                <?php echo $message; ?>
+
+                <a href="apply.php">Back to Application</a>
+
+                <a href="index.php">Return to Home</a>
+
+            </section>
+        </main>
+
+        <?php include "footer.inc"; ?>
+
+    </body>
+    </html>
+    <?php
+}
+
+
 $first_name = clean_input($_POST["first-name"] ?? "");
 
 if ($first_name == "") {
@@ -171,14 +208,18 @@ if ($dob == "") {
 
 
 if (!empty($errors)) {
-     echo "<h2>Please correct the following errors:</h2>";
-    echo "<ul>";
+
+    $message = "<p>Please correct the following errors:</p>";
+    $message .= "<ul>";
 
     foreach ($errors as $error) {
-        echo "<li>" . htmlspecialchars($error) . "</li>";
+        $message .= "<li>" . htmlspecialchars($error) . "</li>";
     }
 
-    echo "</ul>";
+    $message .= "</ul>";
+
+    show_result("Application Unsuccessful", $message);
+
     exit;
 }
 
@@ -257,9 +298,12 @@ try {
 
     $eoi_number = mysqli_insert_id($conn);
 
-    echo "Application submitted";
-    echo "<br>";
-    echo "Your number is: " . $eoi_number;
+show_result(
+    "Application Successful",
+    "<p>Thank you for applying to LearnBridge.</p>
+     <p>Your EOI number is: <strong>$eoi_number</strong></p>
+     <p>Please keep this number for future reference.</p>"
+);
 
     mysqli_stmt_close($stmt);
 } catch (mysqli_sql_exception $e) {
