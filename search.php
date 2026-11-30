@@ -8,7 +8,6 @@
                     with the search query. All code was checked by the author.
 */
 
-require_once "settings.php";
 require_once "job_functions.inc";
 
 // Keeps "Job Descriptions" highlighted in the menu
@@ -41,39 +40,18 @@ if ($search != "") {
         $patterns[] = "%" . $word . "%";
     }
 
-    $query = "SELECT job_ref, title, salary_min, salary_max, salary_note,
-                     reports_to, location, employment_type, closing_date,
-                     description, responsibilities, essential, preferable, benefits
-              FROM jobs
-              WHERE " . implode(" AND ", $conditions) . "
-              ORDER BY closing_date, job_ref";
+    $end_of_query = "WHERE " . implode(" AND ", $conditions) . "
+                     ORDER BY closing_date, job_ref";
 
-    // Database errors throw an exception, handled in catch below
-    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $types = str_repeat("s", count($patterns));
 
-    try {
-        $conn = mysqli_connect($host, $user, $pwd, $sql_db);
-        mysqli_set_charset($conn, "utf8mb4");
+    $jobs = get_jobs($end_of_query, $types, $patterns);
 
-        $stmt = mysqli_prepare($conn, $query);
-
-        $types = str_repeat("s", count($patterns));
-        mysqli_stmt_bind_param($stmt, $types, ...$patterns);
-
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-
-        while ($row = mysqli_fetch_assoc($result)) {
-            $jobs[] = $row;
-        }
-
-        mysqli_stmt_close($stmt);
-        mysqli_close($conn);
-    } catch (mysqli_sql_exception $e) {
+    if ($jobs === false) {
         $db_error = true;
-
-        // Logged for the developer, never shown on the page
-        error_log("search.php database error: " . $e->getMessage());
+        $jobs = array();
+    } else {
+        $jobs = open_jobs_first($jobs);
     }
 }
 

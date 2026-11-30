@@ -7,7 +7,7 @@ author: Minh Nguyen (sections 1 to 5, and 9)
 
 created: 10/23/2026
 
-last modified: 26/11/2026
+last modified: 20/11/2026
 
 description: The external stylesheet for the LearnBridge Careers
              website. Styles every page.
@@ -40,7 +40,8 @@ Contents
     - Brass: thin lines, borders and small headings.
 
     Reds
-    #6a1424  dark red     - header, headings, job card top border
+    #6a1424  dark red     - header, headings, job card top border,
+                            sort and filter controls
     #360a12  deep maroon  - footer background
     #8a2a3a  mid red      - menu link hover
     #a11d33  link red     - links
@@ -50,7 +51,8 @@ Contents
 
     Brass
     #b07d2b  brass        - accent lines
-    #7a5312  dark brass   - aside headings, reference code text, step numbers
+    #7a5312  dark brass   - aside headings, reference code text, step numbers,
+                            closing date note
     #e3b765  light brass  - underline for the current page in the menu
     #fbf4e4  cream        - aside, reference code and message box background
 
@@ -60,6 +62,7 @@ Contents
     #d6d3cc  grey         - card borders
     #e8e5de  light grey   - line under job section headings
     #222222  near-black   - body text
+    #595959  dark grey    - closed jobs: top border, label background, note text
     #111111  black        - keyboard focus outline
 
     Highlight
@@ -375,6 +378,61 @@ abbr[title] {
     border-left-color: #b07d2b;
 }
 
+/* Sort and filter controls */
+
+.job-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    background-color: #ffffff;
+    border: 1px solid #d6d3cc;
+    border-radius: 6px;
+}
+
+.job-controls p {
+    margin: 0;
+}
+
+.job-controls label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: bold;
+    color: #6a1424;
+}
+
+.job-controls select {
+    max-width: 100%;
+    padding: 0.5rem 0.6rem;
+    font: inherit;
+    color: #222222;
+    background-color: #ffffff;
+    border: 2px solid #6a1424;
+    border-radius: 4px;
+}
+
+.job-controls button {
+    padding: 0.5rem 1.2rem;
+    font: inherit;
+    font-weight: bold;
+    color: #6a1424;
+    background-color: #ffffff;
+    border: 2px solid #6a1424;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.job-controls button:hover {
+    color: #ffffff;
+    background-color: #6a1424;
+}
+
+.filter-note {
+    margin: 0 0 1.5rem;
+}
+
 /* Two-column layout */
 
 /* Clearfix: both columns are floated, so this empty block after them
@@ -386,8 +444,9 @@ abbr[title] {
 }
  
 .job-list {
-  float: left;
-  width: 72%;
+    float: left;
+    width: 72%;
+    scroll-margin-top: 1rem;
 }
  
 /* Aside requirement: floated right, 25% width, margin, padding and border */
@@ -475,7 +534,42 @@ abbr[title] {
 .job h4 + ul {
     margin-top: 0.25rem;
 }
- 
+
+/* Closed jobs */
+
+.job-closed {
+    border-top-color: #595959;
+}
+
+.job-status {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background-color: #595959;
+    border-radius: 3px;
+}
+
+.closed-note {
+    margin: 1.5rem 0 0;
+    font-weight: bold;
+    color: #595959;
+}
+
+.closing-note {
+    font-weight: bold;
+    white-space: nowrap;
+    color: #7a5312;
+}
+
+.job-closed .closing-note {
+    color: #595959;
+}
+
 /* Job summary */
  
 .job-summary {
@@ -1167,4 +1261,4 @@ a:focus {
         padding: 0.5rem 0.55rem;
     }
 }
- 
+ 

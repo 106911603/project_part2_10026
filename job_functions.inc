@@ -8,19 +8,123 @@
                     with the database code. All code was checked by the author.
 */
 
+require_once "settings.php";
+
+date_default_timezone_set("Australia/Melbourne");
+
+
+// Returns the jobs as an array of rows, or false if the database cannot be read.
+// $end_of_query is the SQL after "FROM jobs". Values from the visitor only go in $values.
+function get_jobs($end_of_query, $types, $values) {
+    global $host, $user, $pwd, $sql_db;
+
+    $query = "SELECT job_ref, title, salary_min, salary_max, salary_note,
+                     reports_to, location, employment_type, closing_date,
+                     description, responsibilities, essential, preferable, benefits
+              FROM jobs " . $end_of_query;
+
+    // Database errors throw an exception, handled in catch below
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+    try {
+        $conn = mysqli_connect($host, $user, $pwd, $sql_db);
+        mysqli_set_charset($conn, "utf8mb4");
+
+        $stmt = mysqli_prepare($conn, $query);
+
+        if ($types != "") {
+            // ... passes each value in $values as its own argument
+            mysqli_stmt_bind_param($stmt, $types, ...$values);
+        }
+
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+
+        $jobs = array();
+        while ($row = mysqli_fetch_assoc($result)) {
+            $jobs[] = $row;
+        }
+
+        mysqli_stmt_close($stmt);
+        mysqli_close($conn);
+
+        return $jobs;
+    } catch (mysqli_sql_exception $e) {
+        // Logged for the developer, never shown on the page
+        error_log("Jobs database error: " . $e->getMessage());
+
+        return false;
+    }
+}
+
+
+function job_is_closed($job) {
+    $today = date("Y-m-d");
+
+    // YYYY-MM-DD dates can be compared as text
+    return $job["closing_date"] < $today;
+}
+
+
+// Keeps the order of the jobs, but moves the closed ones to the end
+function open_jobs_first($jobs) {
+    $open = array();
+    $closed = array();
+
+    foreach ($jobs as $job) {
+        if (job_is_closed($job)) {
+            $closed[] = $job;
+        } else {
+            $open[] = $job;
+        }
+    }
+
+    return array_merge($open, $closed);
+}
+
+
+function closing_note($closing_date) {
+    $today = strtotime(date("Y-m-d"));
+    $closing = strtotime($closing_date);
+
+    // round() because a day can be 23 or 25 hours long (daylight saving)
+    $days_left = (int) round(($closing - $today) / 86400);
+
+    if ($days_left < 0) {
+        return "closed";
+    } elseif ($days_left == 0) {
+        return "closes today";
+    } elseif ($days_left == 1) {
+        return "closes tomorrow";
+    } else {
+        return "closes in $days_left days";
+    }
+}
+
+
+function first_sentence($text) {
+    $end = strpos($text, ". ");
+
+    if ($end === false) {
+        return $text;
+    }
+
+    return substr($text, 0, $end + 1);
+}
+
 
 function print_list($text) {
     $items = explode("\n", $text);
 
-    echo "<ul>\n";
+    echo "            <ul>\n";
     foreach ($items as $item) {
         $item = trim($item);
 
         if ($item != "") {
-            echo "<li>" . htmlspecialchars($item) . "</li>\n";
+            echo "              <li>" . htmlspecialchars($item) . "</li>\n";
         }
     }
-    echo "</ul>\n";
+    echo "            </ul>\n";
 }
 
 
@@ -40,10 +144,26 @@ function print_job($job) {
 
     $closing_attribute = htmlspecialchars($job["closing_date"]);
     $closing_text      = date("j F Y", strtotime($job["closing_date"]));
+    $closing_note      = closing_note($job["closing_date"]);
+
+    $closed = job_is_closed($job);
+
+    if ($closed) {
+        $card_class = "job job-closed";
+    } else {
+        $card_class = "job";
+    }
+
+    $apply_link = "apply.php?ref=" . urlencode($job["job_ref"]);
 ?>
 
-        <article class="job" id="<?php echo $ref; ?>">
+        <article class="<?php echo $card_class; ?>" id="<?php echo $ref; ?>">
           <h2><?php echo $title; ?></h2>
+<?php
+    if ($closed) {
+        echo "          <p class=\"job-status\">Applications closed</p>\n";
+    }
+?>
 
           <dl class="job-summary">
             <dt>Reference number</dt>
@@ -57,7 +177,7 @@ function print_job($job) {
             <dt>Employment type</dt>
             <dd><?php echo $employment_type; ?></dd>
             <dt>Closing date</dt>
-            <dd><time datetime="<?php echo $closing_attribute; ?>"><?php echo $closing_text; ?></time></dd>
+            <dd><time datetime="<?php echo $closing_attribute; ?>"><?php echo $closing_text; ?></time> <span class="closing-note">(<?php echo $closing_note; ?>)</span></dd>
           </dl>
 
           <section>
@@ -83,7 +203,13 @@ function print_job($job) {
 <?php print_list($job["benefits"]); ?>
           </section>
 
-          <p class="apply-link"><a href="apply.php">Apply for <?php echo $title; ?></a></p>
+<?php
+    if ($closed) {
+        echo "          <p class=\"closed-note\">Applications for this role closed on $closing_text.</p>\n";
+    } else {
+        echo "          <p class=\"apply-link\"><a href=\"$apply_link\">Apply for $title</a></p>\n";
+    }
+?>
         </article>
 <?php
 }

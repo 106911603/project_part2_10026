@@ -12,44 +12,89 @@
       All content was checked and edited by the author.
 */
 
-require_once "settings.php";
 require_once "job_functions.inc";
 
-$jobs = array();
-$db_error = false;
+$today = date("Y-m-d");
 
-// Database errors throw an exception, handled in catch below
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-try {
-    $conn = mysqli_connect($host, $user, $pwd, $sql_db);
-    mysqli_set_charset($conn, "utf8mb4");
+// Sort order
+$sort_labels = array(
+    "closing"     => "Closing date (soonest first)",
+    "salary_high" => "Salary (highest first)",
+    "salary_low"  => "Salary (lowest first)",
+    "title"       => "Job title (A to Z)"
+);
+$sort_sql = array(
+    "closing"     => "closing_date, job_ref",
+    "salary_high" => "salary_max DESC, job_ref",
+    "salary_low"  => "salary_min, job_ref",
+    "title"       => "title, job_ref"
+);
 
-    $query = "SELECT job_ref, title, salary_min, salary_max, salary_note,
-                     reports_to, location, employment_type, closing_date,
-                     description, responsibilities, essential, preferable, benefits
-              FROM jobs
-              ORDER BY closing_date, job_ref";
-    $result = mysqli_query($conn, $query);
-
-    while ($row = mysqli_fetch_assoc($result)) {
-        $jobs[] = $row;
-    }
-
-    mysqli_free_result($result);
-    mysqli_close($conn);
-} catch (mysqli_sql_exception $e) {
-    $db_error = true;
-
-    // Logged for the developer, never shown on the page
-    error_log("jobs.php database error: " . $e->getMessage());
+// Only a key from the list is accepted, so the visitor's text never goes into the SQL
+$sort = "closing";
+if (isset($_GET["sort"]) && is_string($_GET["sort"]) && isset($sort_sql[$_GET["sort"]])) {
+    $sort = $_GET["sort"];
 }
 
+
+// Job type filter
+$type_labels = array(
+    "all"  => "All jobs",
+    "full" => "Full-time jobs",
+    "part" => "Part-time jobs"
+);
+$type_patterns = array(
+    "full" => "Full-time%",
+    "part" => "Part-time%"
+);
+
+$type = "all";
+if (isset($_GET["type"]) && is_string($_GET["type"]) && isset($type_labels[$_GET["type"]])) {
+    $type = $_GET["type"];
+}
+
+
+$order = "ORDER BY " . $sort_sql[$sort];
+
+if ($type == "all") {
+    $jobs = get_jobs($order, "", array());
+} else {
+    $jobs = get_jobs("WHERE employment_type LIKE ? " . $order, "s", array($type_patterns[$type]));
+}
+
+$db_error = false;
+if ($jobs === false) {
+    $db_error = true;
+    $jobs = array();
+}
+
+// Open jobs above closed jobs, each group in the sort order chosen
+$jobs = open_jobs_first($jobs);
+
 $job_count = count($jobs);
-if ($job_count == 1) {
+
+
+$open_jobs_shown = array();
+foreach ($jobs as $job) {
+    if (!job_is_closed($job)) {
+        $open_jobs_shown[] = $job;
+    }
+}
+
+
+$open_count = count($open_jobs_shown);
+if (!$db_error && $type != "all") {
+    $all_open_jobs = get_jobs("WHERE closing_date >= ?", "s", array($today));
+    if ($all_open_jobs !== false) {
+        $open_count = count($all_open_jobs);
+    }
+}
+
+if ($open_count == 1) {
     $roles_text = "1 role";
 } else {
-    $roles_text = "$job_count roles";
+    $roles_text = "$open_count roles";
 }
 ?>
 <!DOCTYPE html>
@@ -108,7 +153,7 @@ if ($job_count == 1) {
       <h1>Job Descriptions</h1>
       <p>LearnBridge is a creative digital media agency in Melbourne. We design websites, build brands and produce digital content for clients in education, health, the arts and small business. Our team of 24 designers, developers and content creators works closely with each client from first sketch to launch.</p>
 <?php
-if ($job_count > 0) {
+if ($open_count > 0) {
 ?>
       <p>We are growing and have <?php echo $roles_text; ?> open. Read the details below, note the reference number, then <a href="apply.php">submit your application</a>.</p>
 <?php
@@ -117,17 +162,22 @@ if ($job_count > 0) {
     </section>
 
 <?php
-if ($job_count > 0) {
+if (!$db_error) {
 ?>
     <!-- Search bar -->
 <?php include "search_form.inc"; ?>
 
+<?php
+}
+
+if (count($open_jobs_shown) > 0) {
+?>
     <!-- In-page menu -->
     <nav class="job-links" aria-labelledby="vacancies-heading">
       <h2 id="vacancies-heading">Current vacancies</h2>
       <ul>
 <?php
-    foreach ($jobs as $job) {
+    foreach ($open_jobs_shown as $job) {
         $ref = htmlspecialchars($job["job_ref"]);
         $title = htmlspecialchars($job["title"]);
         echo "        <li><a href=\"#$ref\">$title <span class=\"ref-code\">$ref</span></a></li>\n";
@@ -141,17 +191,61 @@ if ($job_count > 0) {
 
     <!-- Two columns: job list on the left, aside floated on the right -->
     <div class="jobs-layout">
-      <div class="job-list">
+      <div class="job-list" id="job-list">
 <?php
 if ($db_error) {
 ?>
         <p class="notice">Sorry, we cannot show our job list right now. Please try again later, or email our hiring team at <a href="mailto:info@learnbridge.example">info@learnbridge.example</a>.</p>
 <?php
-} elseif ($job_count == 0) {
+} elseif ($job_count == 0 && $type == "all") {
 ?>
         <p class="notice">We have no open roles at the moment. Please check back soon.</p>
 <?php
 } else {
+?>
+        <!-- Sort and filter -->
+        <form class="job-controls" action="jobs.php#job-list" method="get" aria-label="Sort and filter the job list">
+          <p>
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+<?php
+    foreach ($sort_labels as $value => $label) {
+        if ($value == $sort) {
+            echo "              <option value=\"$value\" selected>$label</option>\n";
+        } else {
+            echo "              <option value=\"$value\">$label</option>\n";
+        }
+    }
+?>
+            </select>
+          </p>
+          <p>
+            <label for="type">Show</label>
+            <select id="type" name="type">
+<?php
+    foreach ($type_labels as $value => $label) {
+        if ($value == $type) {
+            echo "              <option value=\"$value\" selected>$label</option>\n";
+        } else {
+            echo "              <option value=\"$value\">$label</option>\n";
+        }
+    }
+?>
+            </select>
+          </p>
+          <button type="submit">Update list</button>
+        </form>
+<?php
+    if ($type != "all") {
+        $type_text = strtolower($type_labels[$type]);
+
+        if ($job_count == 0) {
+            echo "        <p class=\"notice\">We have no $type_text listed right now. <a href=\"jobs.php#job-list\">Show all jobs</a></p>\n";
+        } else {
+            echo "        <p class=\"filter-note\">Showing <strong>$type_text</strong> only. <a href=\"jobs.php#job-list\">Show all jobs</a></p>\n";
+        }
+    }
+
     foreach ($jobs as $job) {
         print_job($job);
     }
