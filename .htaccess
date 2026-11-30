@@ -1,0 +1,11 @@
+# filename: .htaccess
+# author: Minh Nguyen
+# created: 17/11/2026
+# description: Stops browsers opening the .inc and .sql files directly.
+#              Delete this file if the server shows an error for the whole folder.
+# acknowledgements: Generative AI (Claude, by Anthropic) was used to help
+#                   with the access rule. It was checked by the author.
+
+<FilesMatch "\.(inc|sql)$">
+    Require all denied
+</FilesMatch>
