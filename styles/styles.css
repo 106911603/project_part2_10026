@@ -53,8 +53,9 @@ Contents
     #b07d2b  brass        - accent lines
     #7a5312  dark brass   - aside headings, reference code text, step numbers,
                             closing date note
-    #e3b765  light brass  - underline for the current page in the menu
-    #fbf4e4  cream        - aside, reference code and message box background
+    #e3b765  light brass  - underline for the current page (or area) in the menu
+    #fbf4e4  cream        - aside, reference code and message box background,
+                            vacancy link background on hover
 
     Neutrals
     #f6f5f2  off-white    - page background
@@ -343,7 +344,7 @@ img {
 
 .job-links ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
     gap: 0.75rem;
     margin: 0;
     padding: 0;
@@ -363,6 +364,7 @@ img {
     text-decoration: none;
     background-color: #f5edea;
     border-left: 5px solid #6a1424;
+    overflow-wrap: anywhere;
 }
  
 .job-links a:hover {
@@ -458,9 +460,6 @@ img {
   
 /* Sidebar contents */
 
-.sidebar a {
-    overflow-wrap: anywhere;
-}
 
 .sidebar h2 {
     margin-top: 0;
@@ -647,7 +646,7 @@ img {
 
     /* Each label sits above its value instead of beside it */
     .job-summary {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
 
