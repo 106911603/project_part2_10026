@@ -2,14 +2,14 @@
 // login.php - manager login page (protects manage.php)
 
 session_set_cookie_params([
-    'httponly' => true,       // JavaScript cannot read the session cookie
-    'samesite' => 'Strict',   // cookie is not sent on cross-site requests
+    'httponly' => true,       
+    'samesite' => 'Strict',   
 ]);
 session_start();
 
-require_once 'settings.php';   // must define $host, $user, $pwd, $sql_db
+require_once 'settings.php';  
 
-// Already logged in: go straight to the manager page
+
 if (!empty($_SESSION['user_id'])) {
     header('Location: manage.php');
     exit;
