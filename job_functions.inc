@@ -114,15 +114,24 @@ function first_sentence($text) {
 
 
 function print_list($text) {
-    $items = explode("\n", $text);
+    $lines = explode("\n", $text);
+
+    $items = array();
+    foreach ($lines as $line) {
+        $line = trim($line);
+
+        if ($line != "") {
+            $items[] = $line;
+        }
+    }
+
+    if (count($items) == 0) {
+        return;
+    }
 
     echo "            <ul>\n";
     foreach ($items as $item) {
-        $item = trim($item);
-
-        if ($item != "") {
-            echo "              <li>" . htmlspecialchars($item) . "</li>\n";
-        }
+        echo "              <li>" . htmlspecialchars($item) . "</li>\n";
     }
     echo "            </ul>\n";
 }
@@ -138,7 +147,7 @@ function print_job($job) {
 
     $salary = '$' . number_format($job["salary_min"]) . ' &ndash; $' . number_format($job["salary_max"]) . ' per year';
 
-    if (!empty($job["salary_note"])) {
+    if ($job["salary_note"] !== null && $job["salary_note"] !== "") {
         $salary = $salary . ", " . htmlspecialchars($job["salary_note"]);
     }
 

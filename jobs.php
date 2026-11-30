@@ -157,19 +157,18 @@ if ($open_count > 0) {
 ?>
       <p>We are growing and have <?php echo $roles_text; ?> open. Read the details below, note the reference number, then <a href="apply.php">submit your application</a>.</p>
 <?php
+} elseif (!$db_error && $job_count > 0) {
+?>
+      <p>All of our roles are closed for applications at the moment. Please check back soon.</p>
+<?php
 }
 ?>
     </section>
 
-<?php
-if (!$db_error) {
-?>
     <!-- Search bar -->
 <?php include "search_form.inc"; ?>
 
 <?php
-}
-
 if (count($open_jobs_shown) > 0) {
 ?>
     <!-- In-page menu -->
@@ -253,7 +252,7 @@ if ($db_error) {
 ?>
 
       </div>
- 
+
       <!-- Sidebar - Extra Info
            Floated right at 25% width in styles.css. -->
       <aside class="sidebar" aria-label="Application information">
