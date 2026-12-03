@@ -1,3 +1,35 @@
+<?php
+/*
+  filename: index.php
+  author: Nguyen Tri Dung (page content)
+          Minh Nguyen (conversion to PHP)
+  description: Home page.
+               The vacancy cards come from the jobs table.
+*/
+
+$open_job_count = 0;
+$open_roles_word = "open roles";
+
+require_once "home_jobs.inc";
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LearnBridge is hiring web developers and designers to build accessible, inclusive online learning platforms.">
+  <title>Home | LearnBridge Careers</title>
+  <link rel="stylesheet" href="styles/styles.css">
+
+  <style>
+    .home .slogan {
+      font-size: 1.3rem;
+      font-style: italic;
+      color: #ffdd57;
+    }
+  </style>
+</head>
 <body class="home">
   <!-- header.inc already contains the skip link and navigation -->
 <?php include __DIR__ . "/header.inc"; ?>
@@ -11,8 +43,7 @@
         <p>LearnBridge is an educational technology company creating accessible and inclusive digital learning tools. We are growing our team and looking for web developers and designers who care about great education.</p>
         <p><a class="btn btn-light" href="jobs.php">View open positions</a></p>
       </div>
-      <img class="hero-img" src="hero.svg" alt="Illustration of a laptop showing an online lesson with
-       a book and a bridge symbol" width="480" height="320">
+      <img class="hero-img" src="images/hero.png" alt="Laptop displaying an online learning lesson" width="480" height="320">
     </section>
 
     <div class="search-section">
@@ -62,63 +93,3 @@
 
     <section>
       <h2>Current vacancies</h2>
-      <p class="section-intro">Find the role that suits your skills, then apply online in a few minutes.</p>
-<?php print_home_jobs($open_jobs); ?>
-    </section>
-
-    <section>
-      <h2>Our hiring process</h2>
-      <p class="section-intro" style="font-weight: bold;">From application to offer in about four weeks.</p>
-      <table class="timeline">
-        <caption>Recruitment stages at LearnBridge</caption>
-        <thead>
-          <tr>
-            <th scope="col" rowspan="2">Stage</th>
-            <th scope="colgroup" colspan="2">Details</th>
-          </tr>
-          <tr>
-            <th scope="col">What happens</th>
-            <th scope="col">Duration</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">1. Apply</th>
-            <td>Submit the online form with your resume and cover letter.</td>
-            <td>Open until closing date</td>
-          </tr>
-          <tr>
-            <th scope="row">2. Screening</th>
-            <td>Our team reviews your application and contacts shortlisted applicants.</td>
-            <td>1 week</td>
-          </tr>
-          <tr>
-            <th scope="row">3. Interview</th>
-            <td>A conversation about your skills and a short practical task.</td>
-            <td>1&ndash;2 weeks</td>
-          </tr>
-          <tr>
-            <th scope="row">4. Offer</th>
-            <td>We send an offer and agree a start date.</td>
-            <td>1 week</td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3">Total time: approximately 4 weeks</td>
-          </tr>
-        </tfoot>
-      </table>
-    </section>
-
-    <section class="cta">
-      <h2>Ready to join LearnBridge?</h2>
-      <p>Send us your resume and tell us why you would like to help build the future of education.</p>
-      <p><a class="btn" href="apply.php">Apply now</a></p>
-    </section>
-  </main>
-
-  <!-- Footer -->
-<?php include "footer.inc"; ?>
-</body>
-</html>
