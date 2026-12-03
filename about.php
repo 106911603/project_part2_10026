@@ -5,6 +5,26 @@
           Minh Nguyen (conversion to PHP)
   description: About page: the company and the project team.
 */
+
+require_once "settings.php";
+
+$conn = mysqli_connect($host, $user, $pwd, $sql_db);
+
+if (!$conn) {
+    die("Database connection failed: " . mysqli_connect_error());
+}
+
+mysqli_set_charset($conn, "utf8mb4");
+
+$sql = "SELECT student_id, member_name,
+               project1_contribution, project2_contribution
+        FROM about";
+
+$result = mysqli_query($conn, $sql);
+
+if (!$result) {
+    die("Query failed: " . mysqli_error($conn));
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -70,45 +90,38 @@
 
     <div class="group-members">
 
+    <?php while ($member = mysqli_fetch_assoc($result)) { ?>
+
         <article class="member-card">
-            <h3>Nguyen Tri Dung</h3>
+            <h3>
+                <?php echo htmlspecialchars($member['member_name']); ?>
+            </h3>
+
             <ul>
-                <li><strong>Student ID:</strong> 105706769</li>
-                <li><strong>Contribution:</strong> index.html, style.css</li>
-                <li><strong>Vietnamese:</strong> "Thành công bắt đầu từ sự cố gắng mỗi ngày."</li>
-                <li><strong>English:</strong> "Success begins with daily effort."</li>
+                <li>
+                    <strong>Student ID:</strong>
+                    <?php echo htmlspecialchars($member['student_id']); ?>
+                </li>
+
+                <li>
+                    <strong>Project 1 Contribution:</strong>
+                    <?php echo htmlspecialchars(
+                        $member['project1_contribution'] ?? 'Not specified'
+                    ); ?>
+                </li>
+
+                <li>
+                    <strong>Project 2 Contribution:</strong>
+                    <?php echo htmlspecialchars(
+                        $member['project2_contribution'] ?? 'Not specified'
+                    ); ?>
+                </li>
             </ul>
         </article>
 
-        <article class="member-card">
-            <h3>Nguyen Ba Thanh Trung</h3>
-            <ul>
-                <li><strong>Student ID:</strong> 106234614</li>
-                <li><strong>Contribution:</strong> apply.html, style.css</li>
-                <li><strong>Vietnamese:</strong> "Đoàn kết là sức mạnh của một tập thể."</li>
-                <li><strong>English:</strong> "Unity is the strength of a team."</li>
-            </ul>
-        </article>
+    <?php } ?>
 
-        <article class="member-card">
-            <h3>Vu Minh Viet</h3>
-            <ul>
-                <li><strong>Student ID:</strong> 105548974</li>
-                <li><strong>Contribution:</strong> about.html, style.css</li>
-                <li><strong>Vietnamese:</strong> "Không ngừng học hỏi để hoàn thiện bản thân."</li>
-                <li><strong>English:</strong> "Never stop learning to improve yourself."</li>
-            </ul>
-        </article>
-
-        <article class="member-card">
-            <h3>Nguyen Huu Binh Minh</h3>
-            <ul>
-                <li><strong>Student ID:</strong> 106911603</li>
-                <li><strong>Contribution:</strong> jobs.html, style.css</li>
-                <li><strong>Vietnamese:</strong> "Mỗi thử thách là một cơ hội để phát triển."</li>
-                <li><strong>English:</strong> "Every challenge is an opportunity to grow."</li>
-            </ul>
-        </article>
+</div>
 
     </div>
 </section>
@@ -180,3 +193,7 @@
 <?php include "footer.inc"; ?>
 </body>
 </html>
+<?php
+mysqli_free_result($result);
+mysqli_close($conn);
+?>
