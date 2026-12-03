@@ -93,3 +93,63 @@ require_once "home_jobs.inc";
 
     <section>
       <h2>Current vacancies</h2>
+      <p class="section-intro">Find the role that suits your skills, then apply online in a few minutes.</p>
+<?php print_home_jobs($open_jobs); ?>
+    </section>
+
+    <section>
+      <h2>Our hiring process</h2>
+      <p class="section-intro" style="font-weight: bold;">From application to offer in about four weeks.</p>
+      <table class="timeline">
+        <caption>Recruitment stages at LearnBridge</caption>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Stage</th>
+            <th scope="colgroup" colspan="2">Details</th>
+          </tr>
+          <tr>
+            <th scope="col">What happens</th>
+            <th scope="col">Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">1. Apply</th>
+            <td>Submit the online form with your resume and cover letter.</td>
+            <td>Open until closing date</td>
+          </tr>
+          <tr>
+            <th scope="row">2. Screening</th>
+            <td>Our team reviews your application and contacts shortlisted applicants.</td>
+            <td>1 week</td>
+          </tr>
+          <tr>
+            <th scope="row">3. Interview</th>
+            <td>A conversation about your skills and a short practical task.</td>
+            <td>1&ndash;2 weeks</td>
+          </tr>
+          <tr>
+            <th scope="row">4. Offer</th>
+            <td>We send an offer and agree a start date.</td>
+            <td>1 week</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">Total time: approximately 4 weeks</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <section class="cta">
+      <h2>Ready to join LearnBridge?</h2>
+      <p>Send us your resume and tell us why you would like to help build the future of education.</p>
+      <p><a class="btn" href="apply.php">Apply now</a></p>
+    </section>
+  </main>
+
+  <!-- Footer -->
+<?php include "footer.inc"; ?>
+</body>
+</html>
