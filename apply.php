@@ -46,7 +46,16 @@ if (empty($_SESSION["csrf_token"])) {
         <legend>Application details</legend>
         <p>
           <label for="job-reference">Job reference number</label><br>
-          <input type="text" id="job-reference" name="job-reference" title="Enter exactly 5 letters or numbers.">
+          <input type="text" id="job-reference"
+    name="job-reference"
+    title="Enter exactly 5 letters or numbers."
+    value="<?php
+        if (isset($_GET["ref"]) &&
+            is_string($_GET["ref"]) &&
+            preg_match('/^[A-Za-z0-9]{5}$/D', $_GET["ref"])) {
+            echo htmlspecialchars($_GET["ref"], ENT_QUOTES, "UTF-8");
+        }
+    ?>">
         </p>
         <p>
           <label for="first-name">First name</label><br>

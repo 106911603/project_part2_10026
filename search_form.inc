@@ -3,6 +3,7 @@
   filename: search_form.inc
   author: Minh Nguyen
   created: 17/11/2026
+  last modified: 26/11/2026
   description: Job search bar, used on jobs.php and search.php.
 */
 
