@@ -8,22 +8,21 @@
 
 require_once "settings.php";
 
-$conn = mysqli_connect($host, $user, $pwd, $sql_db);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-if (!$conn) {
-    die("Database connection failed: " . mysqli_connect_error());
-}
+try {
+    $conn = mysqli_connect($host, $user, $pwd, $sql_db);
 
-mysqli_set_charset($conn, "utf8mb4");
+    mysqli_set_charset($conn, "utf8mb4");
 
-$sql = "SELECT student_id, member_name,
-               project1_contribution, project2_contribution
-        FROM about";
+    $sql = "SELECT student_id, member_name,
+                   project1_contribution, project2_contribution
+            FROM about";
 
-$result = mysqli_query($conn, $sql);
+    $result = mysqli_query($conn, $sql);
 
-if (!$result) {
-    die("Query failed: " . mysqli_error($conn));
+} catch (mysqli_sql_exception $e) {
+    die("Unable to load the About page. Please try again later.");
 }
 ?>
 <!DOCTYPE html>
@@ -93,9 +92,9 @@ if (!$result) {
     <?php while ($member = mysqli_fetch_assoc($result)) { ?>
 
         <article class="member-card">
-            <h3>
+            <h4>
                 <?php echo htmlspecialchars($member['member_name']); ?>
-            </h3>
+            </h4>
 
             <ul>
                 <li>
@@ -123,7 +122,6 @@ if (!$result) {
 
 </div>
 
-    </div>
 </section>
 
         <section>
