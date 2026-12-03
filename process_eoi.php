@@ -11,6 +11,8 @@
 
 session_start();
 
+require_once "job_functions.inc";
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: apply.php");
     exit;
@@ -40,6 +42,10 @@ function clean_input($data) {
 
     return $data;
 }
+
+ /*
+ HTML escaping is performed in manage.php using escape_output() when displaying EOI records. This preserves the original data and prevents double encoding.
+ */
 
 
 function show_result($title, $message) {
@@ -85,8 +91,8 @@ if ($first_name == "") {
     $errors[] = "First name is required";
 } elseif (strlen($first_name) > 20) {
     $errors[] = "First name must not exceed 20 characters";
-} elseif (!ctype_alpha($first_name)) {
-    $errors[] = "First name must contain letters only";
+} elseif (!preg_match('/^[A-Za-z ]+$/D', $first_name)) {
+    $errors[] = "First name must contain letters and spaces only";
 }
 
 
@@ -96,8 +102,8 @@ if ($last_name == "") {
     $errors[] = "Last name is required";
 } elseif (strlen($last_name) > 20) {
     $errors[] = "Last name must not exceed 20 characters";
-} elseif (!ctype_alpha($last_name)) {
-    $errors[] = "Last name must contain letters only";
+} elseif (!preg_match('/^[A-Za-z ]+$/D', $last_name)) {
+    $errors[] = "Last name must contain letters and spaces only";
 }
 
 
@@ -233,13 +239,37 @@ if (!empty($errors)) {
 }
 
 
-require_once "settings.php";
+/* Check whether the job exists and is still open */
+$jobs = get_jobs(
+    "WHERE job_ref = ? AND closing_date >= ?",
+    "ss",
+    [$job_reference, date("Y-m-d")]
+);
+
+if ($jobs === false) {
+    show_result(
+        "Application Unsuccessful",
+        "<p>Our service is temporarily unavailable. Please try again later.</p>"
+    );
+    exit;
+}
+
+if (empty($jobs)) {
+    show_result(
+        "Application Unsuccessful",
+        "<p>The selected job does not exist or is no longer accepting applications.</p>"
+    );
+    exit;
+}
 
 try {
     $conn = mysqli_connect($host, $user, $pwd, $sql_db);
     mysqli_set_charset($conn, "utf8mb4");
 } catch (mysqli_sql_exception $e) {
-    echo "Database not connected";
+    show_result(
+        "Application Unsuccessful",
+        "<p>Our service is temporarily unavailable. Please try again later.</p>"
+    );
     exit;
 }
 
@@ -265,7 +295,10 @@ $sql = "CREATE TABLE IF NOT EXISTS eoi (
 try {
     mysqli_query($conn, $sql);
 } catch (mysqli_sql_exception $e) {
-    echo "Failed to create EOI table";
+    show_result(
+        "Application Unsuccessful",
+        "<p>Our service is temporarily unavailable. Please try again later.</p>"
+    );
     exit;
 }
 
@@ -316,7 +349,11 @@ show_result(
 
     mysqli_stmt_close($stmt);
 } catch (mysqli_sql_exception $e) {
-    echo "Application submitting failed";
+    show_result(
+        "Application Unsuccessful",
+        "<p>Our service is temporarily unavailable. Please try again later.</p>"
+    );
+    exit;
 }
 
 mysqli_close($conn);
