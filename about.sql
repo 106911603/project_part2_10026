@@ -6,6 +6,7 @@
 -- Generation Time: Dec 03, 2026 at 09:34 AM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.5.13
+USE learnbridge_db;
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -26,6 +27,7 @@ SET time_zone = "+00:00";
 --
 -- Table structure for table `about`
 --
+DROP TABLE IF EXISTS `about`;
 
 CREATE TABLE `about` (
   `id` int(11) NOT NULL,
