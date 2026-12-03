@@ -1021,6 +1021,31 @@ img {
     background-color: #8c1826;
 }
 
+/* Application result page */
+
+.result-box {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+.result-box a {
+    display: inline-block;
+    margin: 10px 15px 0 0;
+}
+
+.result-box strong {
+    font-size: 1.3rem;
+}
+
+.result-box li {
+    margin-bottom: 8px;
+}
+
 /* 8. About page (about.php) */
 /* About content sections */
 .about-section {
@@ -1244,27 +1269,4 @@ a:focus {
     }
 }
  
-/* Application result page */
 
-.result-box {
-    max-width: 700px;
-    margin: 40px auto;
-    padding: 30px;
-    background-color: #ffffff;
-    border: 1px solid #dddddd;
-    border-radius: 10px;
-    line-height: 1.8;
-}
-
-.result-box a {
-    display: inline-block;
-    margin: 10px 15px 0 0;
-}
-
-.result-box strong {
-    font-size: 1.3rem;
-}
-
-.result-box li {
-    margin-bottom: 8px;
-}
