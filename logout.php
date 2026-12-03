@@ -1,6 +1,17 @@
 <?php
 // logout.php - ends the manager session
+/*
+filename: login.php
 
+author: Nguyen Tri Dung (SWH02925)
+
+created: 27/11/2026
+
+last modified: 03/12/2026
+
+description: Ends the manager session (clears data, deletes the cookie, destroys the session)
+and returns to login.php.
+*/
 session_start();
 
 // Remove all session data

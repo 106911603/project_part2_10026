@@ -1,34 +1,6 @@
-<?php
-/*
-  filename: index.php
-  author: Nguyen Tri Dung (page content)
-          Minh Nguyen (conversion to PHP)
-  description: Home page.
-               The vacancy cards come from the jobs table.
-*/
-
-require_once "home_jobs.inc";
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LearnBridge is hiring web developers and designers to build accessible, inclusive online learning platforms.">
-  <title>Careers at LearnBridge | Home</title>
-  <link rel="stylesheet" href="styles/styles.css">
-
-  <style>
-    .home .slogan {
-      font-size: 1.3rem;
-      font-style: italic;
-      color: #ffdd57;
-    }
-  </style>
-</head>
 <body class="home">
-  <!-- Common header and menu -->
-<?php include "header.inc"; ?>
+  <!-- header.inc already contains the skip link and navigation -->
+<?php include __DIR__ . "/header.inc"; ?>
 
   <main id="main">
     <section class="hero">
@@ -43,7 +15,7 @@ require_once "home_jobs.inc";
        a book and a bridge symbol" width="480" height="320">
     </section>
 
-    <section>
+    <div class="search-section">
       <form class="search-box" action="search.php" method="get" role="search">
         <label for="search">Search for a job</label>
         <div class="search-row">
@@ -51,7 +23,7 @@ require_once "home_jobs.inc";
           <button type="submit">Search</button>
         </div>
       </form>
-    </section>
+    </div>
 
     <section aria-label="LearnBridge in numbers">
       <ul class="stats-list">
