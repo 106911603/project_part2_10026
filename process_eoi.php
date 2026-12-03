@@ -1,5 +1,14 @@
 <?php
 
+/*
+  filename: process_eoi.php
+  author: Nguyen Ba Thanh Trung
+  description: Validates job applications, checks job availability,
+               stores EOI records in the database and displays
+               application results.
+*/
+
+
 session_start();
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
