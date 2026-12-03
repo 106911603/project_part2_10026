@@ -1,7 +1,7 @@
 <?php
 // logout.php - ends the manager session
 /*
-filename: login.php
+filename: logout.php
 
 author: Nguyen Tri Dung (SWH02925)
 
