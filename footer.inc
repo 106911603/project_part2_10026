@@ -17,6 +17,7 @@
       <li><a href="https://github.com/106911603/project_part2_10026">GitHub repository</a></li>
       <li><a href="https://dn507454.atlassian.net/jira/software/projects/GW/boards/2/backlog">Jira project</a></li>
       <li><a href="mailto:info@learnbridge.example">info@learnbridge.example</a></li>
+      <li><a href="login.php">Manager login</a></li>
     </ul>
 
     <p>&copy; <?php echo date("Y"); ?> LearnBridge Pty Ltd. All rights reserved. This is a student project and LearnBridge is a fictional company.</p>
