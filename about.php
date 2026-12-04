@@ -90,37 +90,20 @@ try {
 
     <div class="group-members">
 
-    <?php while ($member = mysqli_fetch_assoc($result)) { ?>
+    <div class="group-members">
+    <?php if (mysqli_num_rows($result) > 0) { ?>
 
-        <article class="member-card">
-            <h4>
-                <?php echo htmlspecialchars($member['member_name']); ?>
-            </h4>
+        <?php while ($member = mysqli_fetch_assoc($result)) { ?>
+            <!-- Giữ nguyên nội dung article.member-card hiện tại ở đây -->
+        <?php } ?>
 
-            <ul>
-                <li>
-                    <strong>Student ID:</strong>
-                    <?php echo htmlspecialchars($member['student_id']); ?>
-                </li>
+    <?php } else { ?>
 
-                <li>
-                    <strong>Project 1 Contribution:</strong>
-                    <?php echo htmlspecialchars(
-                        $member['project1_contribution'] ?? 'Not specified'
-                    ); ?>
-                </li>
-
-                <li>
-                    <strong>Project 2 Contribution:</strong>
-                    <?php echo htmlspecialchars(
-                        $member['project2_contribution'] ?? 'Not specified'
-                    ); ?>
-                </li>
-            </ul>
-        </article>
+        <p class="no-members">
+            No group members have been added yet.
+        </p>
 
     <?php } ?>
-
 </div>
 
 </section>
