@@ -1077,19 +1077,27 @@ img {
     margin-bottom: 0;
 }
 
+
 /* Group member cards */
 .group-members {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1.25rem;
     margin-top: 1rem;
 }
 
 .group-members .member-card {
-    padding: 1.25rem;
+    padding: 1.5rem;
     border: 1px solid #d6d3cc;
     border-top: 5px solid #6a1424;
-    border-radius: 6px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.group-members .member-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
 }
 
 .group-members .member-card:nth-child(1) {
@@ -1108,9 +1116,11 @@ img {
     background-color: #f3f0f8;
 }
 
-.group-members .member-card h3 {
+.group-members .member-card h3,
+.group-members .member-card h4 {
     margin-top: 0;
     margin-bottom: 1rem;
+    color: #6a1424;
 }
 
 .group-members .member-card ul {
@@ -1120,8 +1130,14 @@ img {
 
 .group-members .member-card li {
     margin-bottom: 0.75rem;
+    line-height: 1.6;
     overflow-wrap: anywhere;
 }
+
+.group-members .member-card li:last-child {
+    margin-bottom: 0;
+}
+
 
 /* Group photo */
 figure {
