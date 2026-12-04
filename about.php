@@ -15,9 +15,10 @@ try {
 
     mysqli_set_charset($conn, "utf8mb4");
 
-    $sql = "SELECT student_id, member_name,
-                   project1_contribution, project2_contribution
-            FROM about";
+   $sql = "SELECT student_id, member_name,
+               project1_contribution, project2_contribution
+        FROM about
+        ORDER BY id ASC";
 
     $result = mysqli_query($conn, $sql);
 
