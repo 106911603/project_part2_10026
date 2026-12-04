@@ -6,6 +6,7 @@
   description: About page: the company and the project team.
 */
 
+// Connect to the LearnBridge database.
 require_once "settings.php";
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -15,6 +16,7 @@ try {
 
     mysqli_set_charset($conn, "utf8mb4");
 
+// Retrieve group member details and sort them by database ID.
    $sql = "SELECT student_id, member_name,
                project1_contribution, project2_contribution
         FROM about
@@ -112,7 +114,7 @@ try {
             <h2>Our Group Photo</h2>
 
             <figure>
-                <!-- Cho gr photo vào đây. -->
+                <!-- Display the group photo and its caption. -->
                 <img src="images/group_photo.png"
                      alt="Members of group G06"
                      loading="lazy">
@@ -123,6 +125,7 @@ try {
         </section>
 
         <section>
+            <!-- Present interesting facts about each group member. -->
             <h2>Fun Facts About Our Team</h2>
 
             <table>
@@ -155,7 +158,7 @@ try {
             </table>
         </section>
 
-        <!-- Contact details -->
+        <!-- Provide the company's contact information. -->
         <section class="contact-section">
             <h2>Contact Us</h2>
             <address>
